@@ -85,3 +85,12 @@ describe('rankPlaces', () => {
     expect(rankPlaces(goa.places, [])).toEqual(goa.places)
   })
 })
+
+describe('monthRanges', () => {
+  it('groups months, wrapping over the new year', async () => {
+    const { monthRanges } = await import('../src/lib/planner')
+    expect(monthRanges([3, 4, 5, 10])).toBe('Mar–May, Oct')
+    expect(monthRanges([11, 12, 1, 2])).toBe('Nov–Feb')
+    expect(monthRanges([6])).toBe('Jun')
+  })
+})

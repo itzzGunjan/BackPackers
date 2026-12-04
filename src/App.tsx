@@ -42,7 +42,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="footer">
-        Costs and timings are estimates for planning. Check locally before you go.
+        <strong>🎒 BackPackers</strong> · Costs and timings are estimates for planning. Check locally before you go.
       </footer>
     </div>
   )

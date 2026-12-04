@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
+import Scene from '../components/Scene'
 import TripForm from '../components/TripForm'
+import { MONTHS } from '../lib/planner'
 import { useTripChoice } from '../lib/tripChoice'
 import { findDestination } from '../data/destinations'
 import {
   buildPackingList, CATEGORIES, customItem, loadList, saveList, type Category, type SavedList,
 } from '../lib/packing'
+
+const ICONS: Record<Category, string> = {
+  'Documents & money': '🪪', Clothes: '👕', Weather: '🌦', Activities: '🥾', 'Health & toiletries': '🧴', Gadgets: '🔌',
+}
 
 export default function Packing() {
   const [choice, update] = useTripChoice()
@@ -41,28 +47,41 @@ export default function Packing() {
 
   return (
     <>
-      <h1>Packing list</h1>
-      <TripForm choice={choice} onChange={update} showBudget={false} />
-
-      <section className="card">
-        <div className="row between">
-          <h2>{destination.name} · {done}/{items.length} packed</h2>
-          <div className="row">
-            <button className="btn ghost" onClick={() => setSaved((s) => ({ ...s, checked: [] }))}>Untick all</button>
-            <button className="btn ghost" onClick={() => window.print()}>Print</button>
-          </div>
+      <section className="banner bleed short">
+        <Scene kind={destination.kind} className="banner-art" align="xMaxYMax" />
+        <div className="banner-inner">
+          <p className="eyebrow">Packing list</p>
+          <h1 className="display">Pack for {destination.name}</h1>
+          <p className="lede">Made for the weather in {MONTHS[choice.month - 1]} and what you plan to do.</p>
         </div>
-        <progress max={items.length} value={done} aria-label="Packed" />
-        <p className="muted small">Your ticks are saved in this browser.</p>
       </section>
 
-      <section className="cards two">
+      <div className="lift">
+        <TripForm choice={choice} onChange={update} showBudget={false} />
+      </div>
+
+      <section className="card pack-head">
+        <div className="ring" style={{ '--p': `${items.length ? (done / items.length) * 100 : 0}%` } as React.CSSProperties}
+          role="progressbar" aria-label="Packed" aria-valuemin={0} aria-valuemax={items.length} aria-valuenow={done}>
+          <span>{items.length ? Math.round((done / items.length) * 100) : 0}%</span>
+        </div>
+        <div className="grow">
+          <h2 className="display">{done === items.length && items.length ? 'All packed. Have a great trip! 🎉' : `${done} of ${items.length} packed`}</h2>
+          <p className="muted small">Your ticks are saved in this browser.</p>
+        </div>
+        <div className="row">
+          <button className="btn ghost" onClick={() => setSaved((s) => ({ ...s, checked: [] }))}>Untick all</button>
+          <button className="btn ghost" onClick={() => window.print()}>🖨 Print</button>
+        </div>
+      </section>
+
+      <section className="cards three">
         {CATEGORIES.map((cat) => {
           const list = items.filter((i) => i.category === cat)
           if (!list.length) return null
           return (
             <div key={cat} className="card">
-              <h3>{cat}</h3>
+              <h3><span className="cat-icon">{ICONS[cat]}</span>{cat} <span className="muted small">{list.filter((i) => saved.checked.includes(i.id)).length}/{list.length}</span></h3>
               <ul className="checklist">
                 {list.map((item) => (
                   <li key={item.id}>

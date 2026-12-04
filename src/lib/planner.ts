@@ -157,3 +157,28 @@ export function buildPlan(input: PlanInput): Plan {
 }
 
 export const formatINR = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN')
+
+export const SHORT_MONTHS = MONTHS.map((m) => m.slice(0, 3))
+
+/** [3,4,5,10] -> "Mar–May, Oct". Runs wrap over the new year: [11,12,1,2] -> "Nov–Feb". */
+export function monthRanges(months: number[]): string {
+  const set = new Set(months)
+  if (set.size === 0) return '—'
+  if (set.size === 12) return 'All year'
+  const prev = (m: number) => (m === 1 ? 12 : m - 1)
+  const next = (m: number) => (m === 12 ? 1 : m + 1)
+  const runs: string[] = []
+  for (let m = 1; m <= 12; m++) {
+    if (!set.has(m) || set.has(prev(m))) continue
+    let end = m
+    while (set.has(next(end))) end = next(end)
+    runs.push(m === end ? SHORT_MONTHS[m - 1] : `${SHORT_MONTHS[m - 1]}–${SHORT_MONTHS[end - 1]}`)
+  }
+  return runs.join(', ')
+}
+
+/** Rough budget-traveller spend per day (stay, food, local travel) for a destination. */
+export function perDayFrom(d: Destination): number {
+  const b = DAILY_COST.budget
+  return round50((b.stay + b.food + b.localTravel) * d.costFactor)
+}

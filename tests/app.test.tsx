@@ -35,7 +35,7 @@ describe('app', () => {
     at('/pack?d=goa&days=3&m=1')
     fireEvent.change(screen.getByPlaceholderText('Add your own item'), { target: { value: 'Drone' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
-    const clothes = screen.getByRole('heading', { name: 'Clothes' }).parentElement!
+    const clothes = screen.getByRole('heading', { name: /Clothes/ }).parentElement!
     expect(within(clothes).getByLabelText('Drone')).toBeInTheDocument()
   })
 

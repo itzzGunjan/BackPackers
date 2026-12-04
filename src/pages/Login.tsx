@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import Scene from '../components/Scene'
 import SetupNotice from '../components/SetupNotice'
 import { useAuth } from '../lib/authContext'
 import { supabase } from '../lib/supabase'
@@ -49,8 +50,16 @@ export default function Login() {
   }
 
   return (
-    <section className="card narrow">
-      <h1>{mode === 'in' ? 'Sign in' : 'Create account'}</h1>
+    <section className="card auth">
+      <div className="auth-art">
+        <Scene kind="mountains" />
+        <div>
+          <p className="eyebrow">BackPackers</p>
+          <h2 className="display">Every trail is better with company.</h2>
+        </div>
+      </div>
+      <div className="auth-form">
+      <h1 className="display">{mode === 'in' ? 'Welcome back' : 'Create your account'}</h1>
       <p className="muted">Needed only for travel buddies. Planner and packing list work without an account.</p>
       <form className="form stack" onSubmit={submit}>
         {mode === 'up' && (
@@ -61,11 +70,12 @@ export default function Login() {
           autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
         {error && <p className="error" role="alert">{error}</p>}
         {info && <p className="season best" role="status">{info}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
+        <button className="btn sun" disabled={busy}>{busy ? 'Please wait…' : mode === 'in' ? 'Sign in' : 'Create account'}</button>
       </form>
       <button className="link" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setError(''); setInfo('') }}>
         {mode === 'in' ? 'New here? Create an account' : 'Already have an account? Sign in'}
       </button>
+      </div>
     </section>
   )
 }
